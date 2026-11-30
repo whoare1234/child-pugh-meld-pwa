@@ -224,11 +224,11 @@ describe('Child-Pugh 总分、A/B/C 分级与预后', () => {
     });
     expect(a5.totalScore).toBe(5);
     expect(a5.grade).toBe('A');
-    expect(a5.themeColor).toBe('emerald');
+    expect(a5.gradeLabel).toBe('A 级');
     expect(a5.liverFunction).toBe('肝功能良好');
     expect(a5.surgeryTolerance).toBe('手术耐受性好');
-    expect(a5.prognosisSummary).toContain('100%');
-    expect(a5.prognosisSummary).toContain('85%');
+    expect(a5.prognosisSummary).toBe('肝功能良好，手术耐受性好');
+    expect(a5.themeColor).toBe('emerald');
 
     expect(getChildPughClassification(6).grade).toBe('A');
   });
@@ -236,11 +236,11 @@ describe('Child-Pugh 总分、A/B/C 分级与预后', () => {
   it('7~9 分为 B 级 (amber)', () => {
     const b7 = getChildPughClassification(7);
     expect(b7.grade).toBe('B');
-    expect(b7.themeColor).toBe('amber');
+    expect(b7.gradeLabel).toBe('B 级');
     expect(b7.liverFunction).toBe('肝功能轻中度受损');
     expect(b7.surgeryTolerance).toBe('术前需保肝改善');
-    expect(b7.prognosisSummary).toContain('80%');
-    expect(b7.prognosisSummary).toContain('60%');
+    expect(b7.prognosisSummary).toBe('肝功能轻中度受损，术前需保肝改善');
+    expect(b7.themeColor).toBe('amber');
 
     expect(getChildPughClassification(9).grade).toBe('B');
   });
@@ -248,11 +248,11 @@ describe('Child-Pugh 总分、A/B/C 分级与预后', () => {
   it('10~15 分为 C 级 (rose)', () => {
     const c10 = getChildPughClassification(10);
     expect(c10.grade).toBe('C');
-    expect(c10.themeColor).toBe('rose');
+    expect(c10.gradeLabel).toBe('C 级');
     expect(c10.liverFunction).toBe('肝功能严重受损');
     expect(c10.surgeryTolerance).toBe('手术禁忌');
-    expect(c10.prognosisSummary).toContain('45%');
-    expect(c10.prognosisSummary).toContain('35%');
+    expect(c10.prognosisSummary).toBe('肝功能严重受损，手术禁忌');
+    expect(c10.themeColor).toBe('rose');
 
     const c15 = calculateChildPugh({
       encephalopathy: 3,

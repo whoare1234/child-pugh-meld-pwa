@@ -118,11 +118,6 @@ export function BottomResultBar({
                 className={`mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-medium transition-colors duration-300 ${styles.subText}`}
               >
                 <span>{prognosis.liverFunction}</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">
-                  1年存活 {prognosis.survivalRate1Year} / 2年{' '}
-                  {prognosis.survivalRate2Year}
-                </span>
                 {meldEvaluation.valid && (
                   <>
                     <span aria-hidden="true">·</span>

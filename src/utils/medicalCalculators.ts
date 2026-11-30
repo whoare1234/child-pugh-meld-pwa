@@ -475,10 +475,6 @@ export interface ChildPughPrognosis {
   liverFunction: string;
   /** 手术耐受性评估 */
   surgeryTolerance: string;
-  /** 1 年存活率参考 */
-  survivalRate1Year: string;
-  /** 2 年存活率参考 */
-  survivalRate2Year: string;
   /** 预后综合描述 */
   prognosisSummary: string;
   /** UI 语义主题色 */
@@ -512,9 +508,7 @@ export function getChildPughClassification(
       gradeLabel: 'A 级',
       liverFunction: '肝功能良好',
       surgeryTolerance: '手术耐受性好',
-      survivalRate1Year: '约 100%',
-      survivalRate2Year: '约 85%',
-      prognosisSummary: '1年存活率约 100%，2年约 85%',
+      prognosisSummary: '肝功能良好，手术耐受性好',
       themeColor: 'emerald',
     };
   }
@@ -525,9 +519,7 @@ export function getChildPughClassification(
       gradeLabel: 'B 级',
       liverFunction: '肝功能轻中度受损',
       surgeryTolerance: '术前需保肝改善',
-      survivalRate1Year: '约 80%',
-      survivalRate2Year: '约 60%',
-      prognosisSummary: '1年存活率约 80%，2年约 60%',
+      prognosisSummary: '肝功能轻中度受损，术前需保肝改善',
       themeColor: 'amber',
     };
   }
@@ -537,9 +529,7 @@ export function getChildPughClassification(
     gradeLabel: 'C 级',
     liverFunction: '肝功能严重受损',
     surgeryTolerance: '手术禁忌',
-    survivalRate1Year: '约 45%',
-    survivalRate2Year: '约 35%',
-    prognosisSummary: '1年存活率约 45%，2年约 35%',
+    prognosisSummary: '肝功能严重受损，手术禁忌',
     themeColor: 'rose',
   };
 }
