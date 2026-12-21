@@ -1,4 +1,4 @@
-package com.clinical.childpugh;
+package com.clinical.gastroscore;
 
 import com.getcapacitor.BridgeActivity;
 

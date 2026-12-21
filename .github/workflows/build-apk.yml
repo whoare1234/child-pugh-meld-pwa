@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build GastroScore Android APK
 
 on:
   push:
@@ -18,13 +18,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
 
-      - name: Setup Java 21
+      - name: Setup Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -36,45 +36,65 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Build web assets
-        run: npm run build
+      - name: Build Android web assets
+        run: npm run build:android
 
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
-      - name: Ensure debug keystore exists for APK signing
+      - name: Configure Android signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkey -v -keystore ~/.android/debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KEYSTORE_FILE="$RUNNER_TEMP/gastroscore-release.p12"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$KEYSTORE_FILE"
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Using configured release keystore for APK signing."
+          else
+            mkdir -p ~/.android
+            if [ ! -f ~/.android/debug.keystore ]; then
+              keytool -genkey -v -keystore ~/.android/debug.keystore \
+                -storepass android -alias androiddebugkey -keypass android \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            echo "ANDROID_KEYSTORE_BASE64 not configured; falling back to debug keystore signing."
           fi
 
       - name: Build Android Release APK
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName=2.0.${{ github.run_number }}
 
       - name: Prepare APK artifact
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/release/app-release.apk release/child-pugh-meld-v1.0.apk
-          ls -lh release/child-pugh-meld-v1.0.apk
+          APK_NAME="GastroScore-v2.0.${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "release/$APK_NAME"
+          ls -lh "release/$APK_NAME"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: child-pugh-meld-apk
-          path: release/child-pugh-meld-v1.0.apk
+          name: gastroscore-apk
+          path: release/GastroScore-v2.0.${{ github.run_number }}.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" release/child-pugh-meld-v1.0.apk \
-            --title "Child-Pugh & MELD 临床评分 $TAG" \
-            --notes "自动化构建的安卓离线安装包（基于 Capacitor + Vite PWA）。点击下载 \`child-pugh-meld-v1.0.apk\` 即可直接安装到 Android 手机。"
+          TAG="v2.0.${{ github.run_number }}"
+          APK_PATH="release/GastroScore-v2.0.${{ github.run_number }}.apk"
+          gh release create "$TAG" "$APK_PATH" \
+            --title "GastroScore $TAG" \
+            --notes "GastroScore 消化病临床评分离线安装包（Capacitor + Vite PWA）。内置肝胆、消化道出血、急性胰腺炎与 IBD 共 11 项核心评分及 3 大临床联评组合包，100% 本地离线运算。点击下载 \`GastroScore-${TAG}.apk\` 即可安装到 Android 设备。"
